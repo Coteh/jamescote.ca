@@ -171,6 +171,10 @@ header, #content, footer {
   header, #content, footer {
     background: transparent;
   }
+  /* Shift the background over so that the CN Tower isn't cut off by the edge of the screen */
+  .background_wrap {
+    background-position: 64% center;
+  }
 }
 
 /* Menu Links */

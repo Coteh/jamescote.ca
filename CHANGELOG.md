@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Sticky bar on mobile that appears when scrolling past the header, with a hamburger button that opens a fullscreen hamburger menu
+
 ## [1.1.0] - 2024-01-14
 
 ### Added

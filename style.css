@@ -144,6 +144,122 @@ ul.main-menu li a.active {
   border-bottom-color:rgb(0, 162, 255);
 }
 
+/* Mobile sticky bar and full-screen menu (hidden on larger screens) */
+.mobile-bar,
+.mobile-menu {
+  display: none;
+}
+@media (max-width: 600px) {
+  .mobile-bar.visible {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    box-sizing: border-box;
+    padding: 4px 13px;
+    background: rgba(0,0,0,.92);
+    z-index: 20;
+  }
+  .mobile-bar.open {
+    background: transparent;
+  }
+  .mobile-bar-toggle {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  /* Override Materialize's coloured background on focused buttons */
+  .mobile-bar-toggle:focus {
+    background: transparent;
+  }
+  .mobile-bar-toggle:focus-visible {
+    outline: thin dotted #FFFFFF;
+  }
+  .mobile-bar-toggle span {
+    position: absolute;
+    left: 12px;
+    width: 24px;
+    height: 2px;
+    background: #FFFFFF;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .mobile-bar-toggle span:nth-child(1) { top: 16px; }
+  .mobile-bar-toggle span:nth-child(2) { top: 23px; }
+  .mobile-bar-toggle span:nth-child(3) { top: 30px; }
+  .mobile-bar.open .mobile-bar-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .mobile-bar.open .mobile-bar-toggle span:nth-child(2) { opacity: 0; }
+  .mobile-bar.open .mobile-bar-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .mobile-bar-label {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 20px;
+    line-height: 1.4;
+    color: inherit;
+    cursor: pointer;
+  }
+  /* Override Materialize's coloured background on focused buttons */
+  .mobile-bar-label:focus {
+    background: transparent;
+  }
+  .mobile-bar-label:focus-visible {
+    outline: thin dotted #FFFFFF;
+  }
+  .mobile-bar.open .mobile-bar-label {
+    display: none;
+  }
+  .mobile-menu.open {
+    display: block;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #000000;
+  }
+  .mobile-menu ul {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 88px 25px 40px;
+    box-sizing: border-box;
+    list-style: none;
+  }
+  .mobile-menu a {
+    display: inline-block;
+    padding: 8px 0 2px;
+    font-size: 32px;
+    line-height: 1.4;
+    letter-spacing: -1px;
+    border-bottom: solid transparent 3px;
+    color: #cfd2da;
+  }
+  .mobile-menu a.active {
+    color: #FFFFFF;
+    border-bottom-color: rgb(0, 162, 255);
+  }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  .mobile-bar-toggle span {
+    transition: none;
+  }
+}
+
 /* Utility classes */
 .hide {
   display:none;

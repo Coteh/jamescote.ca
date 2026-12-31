@@ -4,6 +4,7 @@
 
 let resumeElementLoaded = false;
 let osInstance = null;
+let mobileMenuOpen = false;
 
 /********************************
   Functions
@@ -82,6 +83,30 @@ showResumePdf = function(clickSource) {
   });
 };
 
+const scrollToTop = function(smooth) {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: smooth && !reduceMotion ? "smooth" : "auto" });
+};
+
+// Show the mobile sticky bar once the header menu has scrolled out of view, or while the mobile menu is open
+function updateMobileBar() {
+  const headerMenu = document.querySelector(".main-menu");
+  const scrolled = headerMenu.getBoundingClientRect().bottom < 0;
+  document.querySelector(".mobile-bar").classList.toggle("visible", mobileMenuOpen || scrolled);
+}
+
+function setMobileMenuOpen(open) {
+  mobileMenuOpen = open;
+  const toggle = document.querySelector(".mobile-bar-toggle");
+  document.querySelector(".mobile-bar").classList.toggle("open", open);
+  document.querySelector(".mobile-menu").classList.toggle("open", open);
+  toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  // Prevent the page behind the menu from scrolling while it's open
+  document.documentElement.style.overflow = open ? "hidden" : "";
+  updateMobileBar();
+}
+
 function switchToActivePane() {
   // First hide all content regions, then show the content-region specified in the URL hash 
   // (or if no hash URL is found, default to first menu item)
@@ -89,7 +114,7 @@ function switchToActivePane() {
   $('.content-region').removeClass('show');
   
   // Remove any active classes on the main-menu
-  $('.main-menu a').removeClass('active');
+  $('.main-menu a, .mobile-menu a').removeClass('active');
   var region = location.hash.toString() || $('.main-menu a:first').attr('href');
   
   // Now show the region specified in the URL hash
@@ -97,7 +122,11 @@ function switchToActivePane() {
   $(region).removeClass('hide');
   
   // Highlight the menu link associated with this region by adding the .active CSS class
-  $('.main-menu a[href="'+ region +'"]').addClass('active'); 
+  $('.main-menu a[href="'+ region +'"], .mobile-menu a[href="'+ region +'"]').addClass('active'); 
+
+  // Show the name of the active region in the mobile sticky bar, and close the mobile menu if it was open
+  $('.mobile-bar-label').text($('.main-menu a.active').text());
+  setMobileMenuOpen(false);
 
   // Scroll to top of page
   setTimeout(function () {
@@ -152,8 +181,35 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener('keydown', (e) => {
     if (e.key === "Escape") {
       hideLightbox();
+      setMobileMenuOpen(false);
     }
   });
+
+  // Mobile sticky bar and menu
+  document.querySelector(".mobile-bar-toggle").addEventListener("click", () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  });
+  document.querySelectorAll(".mobile-menu a").forEach(elem => {
+    elem.addEventListener("click", () => {
+      // Selecting the pane that's already active doesn't fire hashchange, so scroll back to the top here
+      if (elem.classList.contains("active")) {
+        window.scrollTo(0, 0);
+      }
+      setMobileMenuOpen(false);
+    });
+  });
+  // Tapping the region name in the sticky bar scrolls back to the top of the page
+  document.querySelector(".mobile-bar-label").addEventListener("click", () => {
+    scrollToTop(true);
+  });
+  window.addEventListener("scroll", updateMobileBar, { capture: true, passive: true });
+  // Close the mobile menu if the window grows past the mobile breakpoint
+  window.matchMedia("(max-width: 600px)").addEventListener("change", (e) => {
+    if (!e.matches) {
+      setMobileMenuOpen(false);
+    }
+  });
+  updateMobileBar();
 
   // Use overlay scrollbars from OverlayScrollbars plugin if on desktop
   if (!isMobile() && typeof OverlayScrollbarsGlobal !== "undefined") {

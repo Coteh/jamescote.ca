@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Update copyright year in footer
+- Darken the whole background on mobile, including the gaps above and below the content
 
 ### Fixed
 

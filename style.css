@@ -156,6 +156,22 @@ header, #content, footer {
   padding:25px;
   color:#FFFFFF; 
 }
+/* On mobile, the content spans the full width of the screen, so darken the background itself rather than the content. */
+/* This way the gaps above and below the content, and the area underneath mobile Safari's toolbar, are darkened as well. */
+@media (max-width: 600px) {
+  .background_sticky::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background: rgba(0,0,0,.8);
+  }
+  header, #content, footer {
+    background: transparent;
+  }
+}
 
 /* Menu Links */
 ul.main-menu {

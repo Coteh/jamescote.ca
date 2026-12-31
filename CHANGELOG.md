@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Invalid markup in footer
+- Background not reaching the bottom of the screen, and stretching while scrolling, on mobile Safari
 
 ## [1.1.0] - 2024-01-14
 

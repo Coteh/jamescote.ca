@@ -93,15 +93,51 @@ blockquote p:last-child {
 /* Full size background image */
 html, #container, .inner { background-color:transparent;}
 /* Allow fixed background even on mobile */
-/* see these two StackOverflow answers */
-/* https://stackoverflow.com/a/12770538 */
-/* https://stackoverflow.com/a/27918995 */
-/* Access Date: May 13, 2020 */
+/* The background sticks to the top of a holder that spans the whole page, rather than being position: fixed. */
+/* Fixed elements aren't drawn underneath mobile Safari's toolbar, which left a strip without the background, */
+/* whereas a sticky element is part of the page's content and is drawn there. */
+html {
+  position: relative;
+  /* Use the largest viewport height on mobile, so that nothing resizes as the browser's toolbars show and hide */
+  min-height: 100vh;
+  min-height: 100lvh;
+  /* Shown wherever the background image can't reach, such as underneath mobile Safari's toolbar at the end of the page */
+  background-color: #000000;
+}
+.background_holder {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: -500;
+  pointer-events: none;
+  /* Keep the taller-than-viewport background from adding to the page's scrollable height (clip, unlike hidden, doesn't stop it from sticking) */
+  overflow: clip;
+}
+.background_sticky {
+  position: sticky;
+  top: 0;
+  /* Taller than the viewport, since mobile Safari draws the page past the bottom of the viewport, underneath its toolbar */
+  height: 100vh;
+  height: calc(100lvh + 120px);
+  width: 100%;
+  overflow: hidden;
+}
+/* Where OverlayScrollbars is in use (desktop), sticky doesn't hold the background in place, so fix it in place there instead */
+html[data-overlayscrollbars] .background_sticky {
+  position: fixed;
+  left: 0;
+  height: 100vh;
+}
+/* Otherwise, have the image cover the taller background rather than using the viewport-based size set from JS */
+html:not([data-overlayscrollbars]) .background_wrap {
+  background-size: cover !important;
+}
 .background_wrap {
   background:url(background.jpg) center center no-repeat scroll;
   background-size: cover;
-  z-index: -500;
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   height: 100%;

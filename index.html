@@ -51,8 +51,12 @@
   </head>
   
   <body>
-    <div class="background_wrap"></div>
-    <div id="lofi_wrap" class="background_wrap"></div>
+    <div class="background_holder">
+      <div class="background_sticky">
+        <div class="background_wrap"></div>
+        <div id="lofi_wrap" class="background_wrap"></div>
+      </div>
+    </div>
     <!-- Preload background images using "fake" elements in this order -->
     <img src="background-lofi.jpg" style="display: none;"></img>
     <img id="hifi_fake" src="background.jpg" style="display: none;"></img>

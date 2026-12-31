@@ -368,6 +368,11 @@ ul.main-menu li a.active {
     border-bottom: solid transparent 3px;
     color: #cfd2da;
   }
+  /* Size the email icon to match the text of the other menu links */
+  .mobile-menu a i.material-icons {
+    font-size: 36px;
+    vertical-align: middle;
+  }
   .mobile-menu a.active {
     color: #FFFFFF;
     border-bottom-color: rgb(0, 162, 255);

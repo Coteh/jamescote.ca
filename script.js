@@ -5,6 +5,7 @@
 let resumeElementLoaded = false;
 let osInstance = null;
 let mobileMenuOpen = false;
+let pendingPaneSwitch = 0;
 
 /********************************
   Functions
@@ -88,10 +89,12 @@ const scrollToTop = function(smooth) {
   window.scrollTo({ top: 0, behavior: smooth && !reduceMotion ? "smooth" : "auto" });
 };
 
-// Show the mobile sticky bar once the header menu has scrolled out of view, or while the mobile menu is open
-function updateMobileBar() {
+// Show the sticky bars once the header menu has scrolled out of view
+// (the mobile one also stays up while the mobile menu is open)
+function updateStickyBars() {
   const headerMenu = document.querySelector(".main-menu");
   const scrolled = headerMenu.getBoundingClientRect().bottom < 0;
+  document.querySelector(".desktop-bar").classList.toggle("visible", scrolled);
   document.querySelector(".mobile-bar").classList.toggle("visible", mobileMenuOpen || scrolled);
 }
 
@@ -104,17 +107,54 @@ function setMobileMenuOpen(open) {
   toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   // Prevent the page behind the menu from scrolling while it's open
   document.documentElement.style.overflow = open ? "hidden" : "";
-  updateMobileBar();
+  updateStickyBars();
 }
 
-function switchToActivePane() {
+// Smooth scroll to the top of the page, switching to the pane at the given hash halfway through the scroll.
+// The page height is held in place until the scroll is done, otherwise switching to a pane that's too short
+// to be scrollable would cut the scroll short and jump straight to the top.
+function switchPaneWhileScrollingToTop(hash) {
+  const switchId = ++pendingPaneSwitch;
+  const root = document.documentElement;
+  const startY = window.scrollY;
+  const startTime = performance.now();
+  const maxWaitMs = 2000;
+  let switched = false;
+  root.style.minHeight = root.scrollHeight + "px";
+  scrollToTop(true);
+  const step = () => {
+    if (switchId !== pendingPaneSwitch) {
+      // Another pane was selected in the meantime
+      return;
+    }
+    const timedOut = performance.now() - startTime > maxWaitMs;
+    if (!switched && (window.scrollY <= startY / 2 || timedOut)) {
+      // Update the URL hash, then switch panes manually since pushState doesn't fire hashchange
+      history.pushState(null, "", hash);
+      switchToActivePane(true);
+      switched = true;
+    }
+    if (window.scrollY <= 0 || timedOut) {
+      root.style.minHeight = "";
+      if (timedOut) {
+        // The scroll was interrupted, so finish it off
+        window.scrollTo(0, 0);
+      }
+      return;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function switchToActivePane(keepScrollPosition) {
   // First hide all content regions, then show the content-region specified in the URL hash 
   // (or if no hash URL is found, default to first menu item)
   $('.content-region').addClass('hide');
   $('.content-region').removeClass('show');
   
   // Remove any active classes on the main-menu
-  $('.main-menu a, .mobile-menu a').removeClass('active');
+  $('.main-menu a, .mobile-menu a, .desktop-bar a').removeClass('active');
   var region = location.hash.toString() || $('.main-menu a:first').attr('href');
   
   // Now show the region specified in the URL hash
@@ -122,16 +162,18 @@ function switchToActivePane() {
   $(region).removeClass('hide');
   
   // Highlight the menu link associated with this region by adding the .active CSS class
-  $('.main-menu a[href="'+ region +'"], .mobile-menu a[href="'+ region +'"]').addClass('active'); 
+  $('.main-menu a[href="'+ region +'"], .mobile-menu a[href="'+ region +'"], .desktop-bar a[href="'+ region +'"]').addClass('active'); 
 
   // Show the name of the active region in the mobile sticky bar, and close the mobile menu if it was open
   $('.mobile-bar-label').text($('.main-menu a.active').text());
   setMobileMenuOpen(false);
 
-  // Scroll to top of page
-  setTimeout(function () {
-    window.scrollTo(0, 0);
-  }, 1);
+  // Scroll to top of page (unless a smooth scroll to the top is already in progress)
+  if (!keepScrollPosition) {
+    setTimeout(function () {
+      window.scrollTo(0, 0);
+    }, 1);
+  }
 
   // For sections with "dynamic" class: Use AJAX to load the contents of an external file into the div based on URL fragment
   // This will extract the region name from URL hash, and then load [region].html into the section div
@@ -153,6 +195,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // Listen for URL #fragment change to hide/show different parts of the page
   // https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#Linking_to_an_element_on_the_same_page
   $(window).on('hashchange', function(){
+    // A pane switch in progress from the desktop sticky bar is superseded by this one
+    pendingPaneSwitch++;
+    document.documentElement.style.minHeight = "";
     switchToActivePane();
   });
 
@@ -202,14 +247,26 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelector(".mobile-bar-label").addEventListener("click", () => {
     scrollToTop(true);
   });
-  window.addEventListener("scroll", updateMobileBar, { capture: true, passive: true });
+  // Desktop sticky bar: selecting a pane smooth scrolls back to the top of the page, switching to it partway through
+  document.querySelectorAll('.desktop-bar a[href^="#"]').forEach(elem => {
+    elem.addEventListener("click", (e) => {
+      // Prevent the browser from jumping straight to the pane's anchor, which would cut the smooth scroll short
+      e.preventDefault();
+      if (elem.classList.contains("active")) {
+        scrollToTop(true);
+      } else {
+        switchPaneWhileScrollingToTop(elem.getAttribute("href"));
+      }
+    });
+  });
+  window.addEventListener("scroll", updateStickyBars, { capture: true, passive: true });
   // Close the mobile menu if the window grows past the mobile breakpoint
   window.matchMedia("(max-width: 600px)").addEventListener("change", (e) => {
     if (!e.matches) {
       setMobileMenuOpen(false);
     }
   });
-  updateMobileBar();
+  updateStickyBars();
 
   // Use overlay scrollbars from OverlayScrollbars plugin if on desktop
   if (!isMobile() && typeof OverlayScrollbarsGlobal !== "undefined") {

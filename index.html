@@ -57,6 +57,17 @@
     <img src="background-lofi.jpg" style="display: none;"></img>
     <img id="hifi_fake" src="background.jpg" style="display: none;"></img>
 
+    <!-- Desktop-only sticky bar, shown once the header menu has scrolled out of view -->
+    <div class="desktop-bar" role="navigation" aria-label="Sticky menu">
+      <ul>
+        <li><a href="#home">home</a></li>
+        <li><a href="#projects">projects</a></li>
+        <li><a class="resume-link" href="/resume.pdf" onclick="showResumePdf('desktop-bar')" target="_blank">resume</a></li>
+        <li><a rel="noopener noreferrer" href="https://www.linkedin.com/in/jamescoteh/" target="_blank">linkedin</a></li>
+        <li><a rel="noopener noreferrer" href="https://github.com/Coteh" target="_blank">github</a></li>
+        <li><a href="mailto:james.cote.730@gmail.com" aria-label="Email"><i class="material-icons">email</i></a></li>
+      </ul>
+    </div>
     <!-- Mobile-only sticky bar, shown once the header menu has scrolled out of view -->
     <div class="mobile-bar">
       <button type="button" class="mobile-bar-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">

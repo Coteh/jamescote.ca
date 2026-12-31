@@ -205,7 +205,8 @@ ul.main-menu li a.active {
   display: none;
 }
 @media (min-width: 601px) {
-  .desktop-bar.visible {
+  /* The bar sits just above the top of the screen until it's needed, then slides down into view */
+  .desktop-bar {
     display: block;
     position: fixed;
     top: 0;
@@ -213,6 +214,14 @@ ul.main-menu li a.active {
     right: 0;
     background: rgba(0,0,0,.92);
     z-index: 20;
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .desktop-bar.visible {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.25s ease, visibility 0s;
   }
   .desktop-bar ul {
     display: flex;
@@ -251,7 +260,8 @@ ul.main-menu li a.active {
   display: none;
 }
 @media (max-width: 600px) {
-  .mobile-bar.visible {
+  /* The bar sits just above the top of the screen until it's needed, then slides down into view */
+  .mobile-bar {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -264,6 +274,14 @@ ul.main-menu li a.active {
     padding: 4px 13px;
     background: rgba(0,0,0,.92);
     z-index: 20;
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .mobile-bar.visible {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.25s ease, visibility 0s;
   }
   .mobile-bar.open {
     background: transparent;
@@ -355,7 +373,11 @@ ul.main-menu li a.active {
     border-bottom-color: rgb(0, 162, 255);
   }
 }
-@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
+  .desktop-bar,
+  .desktop-bar.visible,
+  .mobile-bar,
+  .mobile-bar.visible,
   .mobile-bar-toggle span {
     transition: none;
   }

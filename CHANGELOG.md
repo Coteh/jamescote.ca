@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sticky bar on mobile that appears when scrolling past the header, with a hamburger button that opens a fullscreen hamburger menu
 - Sticky bar on desktop that appears when scrolling past the header, with links to each section
 
+### Changed
+
+- Update copyright year in footer
+
+### Fixed
+
+- Invalid markup in footer
+
 ## [1.1.0] - 2024-01-14
 
 ### Added

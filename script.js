@@ -110,17 +110,25 @@ function setMobileMenuOpen(open) {
   updateStickyBars();
 }
 
+// Let the page go back to its natural height after it was held in place for a pane switch
+function releasePageHeight() {
+  document.body.style.minHeight = "";
+  if (osInstance) {
+    // Have OverlayScrollbars re-measure the page, otherwise it can be left thinking the page isn't scrollable
+    osInstance.update(true);
+  }
+}
+
 // Smooth scroll to the top of the page, switching to the pane at the given hash halfway through the scroll.
 // The page height is held in place until the scroll is done, otherwise switching to a pane that's too short
 // to be scrollable would cut the scroll short and jump straight to the top.
 function switchPaneWhileScrollingToTop(hash) {
   const switchId = ++pendingPaneSwitch;
-  const root = document.documentElement;
   const startY = window.scrollY;
   const startTime = performance.now();
   const maxWaitMs = 2000;
   let switched = false;
-  root.style.minHeight = root.scrollHeight + "px";
+  document.body.style.minHeight = document.body.offsetHeight + "px";
   scrollToTop(true);
   const step = () => {
     if (switchId !== pendingPaneSwitch) {
@@ -135,7 +143,7 @@ function switchPaneWhileScrollingToTop(hash) {
       switched = true;
     }
     if (window.scrollY <= 0 || timedOut) {
-      root.style.minHeight = "";
+      releasePageHeight();
       if (timedOut) {
         // The scroll was interrupted, so finish it off
         window.scrollTo(0, 0);
@@ -168,6 +176,12 @@ function switchToActivePane(keepScrollPosition) {
   $('.mobile-bar-label').text($('.main-menu a.active').text());
   setMobileMenuOpen(false);
 
+  // Have OverlayScrollbars re-measure the page now that a different pane is showing,
+  // otherwise it can be left thinking the page isn't scrollable
+  if (osInstance) {
+    osInstance.update(true);
+  }
+
   // Scroll to top of page (unless a smooth scroll to the top is already in progress)
   if (!keepScrollPosition) {
     setTimeout(function () {
@@ -197,7 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $(window).on('hashchange', function(){
     // A pane switch in progress from the desktop sticky bar is superseded by this one
     pendingPaneSwitch++;
-    document.documentElement.style.minHeight = "";
+    releasePageHeight();
     switchToActivePane();
   });
 

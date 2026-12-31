@@ -127,28 +127,72 @@ function switchPaneWhileScrollingToTop(hash) {
   const startY = window.scrollY;
   const startTime = performance.now();
   const maxWaitMs = 2000;
+  // How long the scroll position can go unchanged before the scroll is considered to have been interrupted
+  const stallMs = 250;
+  const userScrollEvents = ["wheel", "touchstart", "keydown"];
   let switched = false;
-  document.body.style.minHeight = document.body.offsetHeight + "px";
-  scrollToTop(true);
-  const step = () => {
-    if (switchId !== pendingPaneSwitch) {
-      // Another pane was selected in the meantime
-      return;
-    }
-    const timedOut = performance.now() - startTime > maxWaitMs;
-    if (!switched && (window.scrollY <= startY / 2 || timedOut)) {
+  let finished = false;
+  let lastY = startY;
+  let lastMoveTime = startTime;
+  const switchPane = () => {
+    if (!switched) {
       // Update the URL hash, then switch panes manually since pushState doesn't fire hashchange
       history.pushState(null, "", hash);
       switchToActivePane(true);
       switched = true;
     }
-    if (window.scrollY <= 0 || timedOut) {
-      releasePageHeight();
-      if (timedOut) {
-        // The scroll was interrupted, so finish it off
-        window.scrollTo(0, 0);
-      }
+  };
+  const stopListening = () => {
+    userScrollEvents.forEach(type => window.removeEventListener(type, onUserScroll, true));
+  };
+  // Finish straight away, so that the page is never left sitting partway down the held height
+  const finish = () => {
+    if (finished) {
       return;
+    }
+    finished = true;
+    stopListening();
+    if (switchId !== pendingPaneSwitch) {
+      // Another pane was selected in the meantime
+      return;
+    }
+    switchPane();
+    releasePageHeight();
+    if (window.scrollY > 0) {
+      window.scrollTo(0, 0);
+    }
+  };
+  // The user scrolling themselves interrupts the smooth scroll, which would otherwise never reach the top
+  const onUserScroll = (e) => {
+    if (e.type !== "keydown" || e.key !== "Escape") {
+      finish();
+    }
+  };
+  userScrollEvents.forEach(type => window.addEventListener(type, onUserScroll, { capture: true, passive: true }));
+  document.body.style.minHeight = document.body.offsetHeight + "px";
+  scrollToTop(true);
+  const step = () => {
+    if (finished) {
+      return;
+    }
+    if (switchId !== pendingPaneSwitch) {
+      // Another pane was selected in the meantime
+      finished = true;
+      stopListening();
+      return;
+    }
+    const now = performance.now();
+    if (window.scrollY !== lastY) {
+      lastY = window.scrollY;
+      lastMoveTime = now;
+    }
+    const interrupted = now - lastMoveTime > stallMs || now - startTime > maxWaitMs;
+    if (window.scrollY <= 0 || interrupted) {
+      finish();
+      return;
+    }
+    if (window.scrollY <= startY / 2) {
+      switchPane();
     }
     requestAnimationFrame(step);
   };
